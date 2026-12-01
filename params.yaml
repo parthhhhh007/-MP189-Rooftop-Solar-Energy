@@ -1,0 +1,85 @@
+project:
+  group_id: G022
+  problem_id: MP189
+
+data:
+  raw_train_path: data/raw/train.csv
+  raw_later_path: data/raw/later.csv
+  holdout_path: data/raw/holdout_features.csv
+  clean_train_path: data/processed/train_clean.csv
+  clean_later_path: data/processed/later_clean.csv
+
+schema:
+  id_col: record_id
+  date_col: date
+  target_col: energy_kwh
+  leaking_columns:
+    - meter_reading_kwh
+  feature_columns:
+    - panel_area_m2
+    - sunshine_hours
+    - temp_c
+    - dust_days
+    - panel_age_yr
+    - cloud_cover_pct
+    - roof_type
+    - area
+  numeric_columns:
+    - panel_area_m2
+    - sunshine_hours
+    - temp_c
+    - dust_days
+    - panel_age_yr
+    - cloud_cover_pct
+  categorical_columns:
+    - roof_type
+    - area
+
+checks:
+  group_col: area
+  unit_mixup_factors: [10, 12, 60, 100, 1000]
+  sentinel_candidates: [-1, -999, 999, 9999]
+  stuck_min_run_rows: 15
+  target_typo_gap_ratio: 2.0
+  leaking_corr_threshold: 0.95
+
+cleaning:
+  drop_duplicates: true
+  roof_type_levels:
+    - flat
+    - sloped
+    - tin
+  roof_type_aliases:
+    fla: flat
+    flat: flat
+    slo: sloped
+    sloped: sloped
+    tin: tin
+  sentinel:
+    column: sunshine_hours
+    value: 999.0
+    strategy: impute_median
+  stuck_sensor:
+    column: temp_c
+    start_date: "2026-02-05"
+    end_date: "2026-02-22"
+    strategy: drop
+  target_typo:
+    max_valid_value: 100.0
+    divisor: 10.0
+
+training:
+  mlflow_tracking_uri: sqlite:///mlflow.db
+  experiment_name: mp189-rooftop-solar
+  registered_model_name: mp189-solar-regressor
+  random_state: 42
+  test_size: 0.2
+
+monitoring:
+  psi_bins: 10
+  later_train_fraction: 0.7
+  promotion_min_improvement: 0.05
+
+service:
+  max_panel_area_m2: 95.0
+  min_panel_age_yr: 0.0
