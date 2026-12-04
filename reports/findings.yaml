@@ -38,25 +38,25 @@ data_issues:
     true_levels: 3         # how many real categories there are after cleaning
 
 tracking:
-  experiment_name: null
-  best_run_id: null        # the MLflow run id of your v1 model
-  registered_model_name: null
-  champion_version: null
+  experiment_name: mp189-rooftop-solar
+  best_run_id: fb49a671744c482fa71aa0d9a1b7eb44        # the MLflow run id of your v1 model
+  registered_model_name: mp189-solar-regressor
+  champion_version: 1
 
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
-    panel_area_m2: null
-    sunshine_hours: null
-    temp_c: null
-    dust_days: null
-    panel_age_yr: null
-    cloud_cover_pct: null
-  most_drifted_feature: null
+    panel_area_m2: 0.041623
+    sunshine_hours: 1.092242
+    temp_c: 1.666606
+    dust_days: 1.466474
+    panel_age_yr: 0.03848
+    cloud_cover_pct: 3.290138
+  most_drifted_feature: cloud_cover_pct
   mae_by_group:            # v1 on later.csv, per value of area
-    'Old City': null
-    'New Colony': null
-    'Industrial': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+    'Old City': 3.328308
+    'New Colony': 3.446922
+    'Industrial': 7.753547
+  worst_served_group: Industrial
+  mae_v1_on_check: 5.135215    # v1 on the last 30% of later.csv (by date)
+  mae_v2_on_check: 3.326225    # v2 on the same rows
+  decision: promote           # promote or keep

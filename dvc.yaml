@@ -1,0 +1,35 @@
+stages:
+  clean:
+    cmd: python -m mp189_solar.clean
+    deps:
+      - data/raw/train.csv
+      - data/raw/later.csv
+      - src/mp189_solar/clean.py
+      - params.yaml
+    outs:
+      - data/processed/train_clean.csv
+      - data/processed/later_clean.csv
+
+  train:
+    cmd: python -m mp189_solar.train
+    deps:
+      - data/processed/train_clean.csv
+      - src/mp189_solar/train.py
+      - params.yaml
+
+  monitor:
+    cmd: python -m mp189_solar.monitor
+    deps:
+      - data/processed/train_clean.csv
+      - data/processed/later_clean.csv
+      - src/mp189_solar/monitor.py
+      - params.yaml
+
+  predict:
+    cmd: python -m mp189_solar.predict
+    deps:
+      - data/raw/holdout_features.csv
+      - src/mp189_solar/predict.py
+      - params.yaml
+    outs:
+      - predictions/holdout_predictions.csv

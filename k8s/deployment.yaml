@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mp189-solar-api
+  labels:
+    app: mp189-solar-api
+    group: G022
+    problem: MP189
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mp189-solar-api
+  template:
+    metadata:
+      labels:
+        app: mp189-solar-api
+    spec:
+      containers:
+        - name: solar-api
+          image: mp189-solar-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: PARAMS_PATH
+              value: /app/params.yaml
+            - name: MLFLOW_TRACKING_URI
+              value: sqlite:///mlflow.db
+            - name: MODEL_URI
+              value: models:/mp189-solar-regressor@champion
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
