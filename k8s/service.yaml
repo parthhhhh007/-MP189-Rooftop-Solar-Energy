@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mp189-solar-service
+  labels:
+    app: mp189-solar-api
+    group: G022
+    problem: MP189
+spec:
+  type: ClusterIP
+  selector:
+    app: mp189-solar-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8000

@@ -20,27 +20,58 @@
 ├── README.md
 ├── requirements.txt
 ├── params.yaml
-├── src/mp189_solar/          # Data inspection, cleaning, and pipeline code
+├── dvc.yaml
+├── Dockerfile
+├── .github/workflows/ci.yml  # GitHub Actions CI pipeline
+├── src/mp189_solar/          # Data checks, cleaning, training, monitoring, prediction
 ├── tests/                    # Pytest unit and FastAPI TestClient tests
 ├── data/raw/                 # DVC-tracked train.csv & later.csv; holdout_features.csv
 ├── .dvc/                     # DVC configuration
-├── app/                      # FastAPI prediction service
+├── app/                      # FastAPI prediction service & JSON logging
 ├── k8s/                      # Kubernetes Deployment and Service manifests
 ├── reports/findings.yaml     # Findings form read by the evaluation tool
 ├── predictions/              # Holdout predictions output
 └── mlflow.db                 # MLflow tracking & model registry SQLite DB
 ```
 
-## Quick Start (Data Pipeline)
+## Quick Start
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Run the 7 data quality checks on data/raw/train.csv
+# 1. Data quality checks & cleaning (requires data/raw/train.csv & data/raw/later.csv)
 python -m mp189_solar.inspect_data
-
-# Clean train.csv and write cleaned data to data/processed/train_clean.csv
 python -m mp189_solar.clean
+
+# 2. Train v1 models, log to MLflow, register best as @champion, update findings.yaml
+python -m mp189_solar.train
+
+# 3. Compute PSI drift, group MAE, retrain v2, evaluate promotion gate, update findings.yaml
+python -m mp189_solar.monitor
+
+# 4. Generate holdout predictions with the @champion model
+python -m mp189_solar.predict
+
+# Or run the full pipeline in one command:
+python -m mp189_solar.pipeline
+```
+
+## FastAPI Service & Docker
+
+```bash
+# Run FastAPI locally
+PYTHONPATH=src:. uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+# Build and run Docker container
+docker build -t mp189-solar-api:latest .
+docker run -p 8000:8000 -v $(pwd)/mlflow.db:/app/mlflow.db -v $(pwd)/mlruns:/app/mlruns mp189-solar-api:latest
+
+# Apply Kubernetes manifests
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+
+# Run full test suite
+pytest -v
 ```

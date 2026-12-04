@@ -1,3 +1,12 @@
-"""MP189 Rooftop Solar Energy (Kochi) data inspection and cleaning package."""
+"""MP189 Rooftop Solar Energy (Kochi) MLOps package."""
 
-__all__ = ["clean", "config", "inspect_data", "train"]
+__all__ = [
+    "clean",
+    "config",
+    "findings",
+    "inspect_data",
+    "monitor",
+    "pipeline",
+    "predict",
+    "train",
+]

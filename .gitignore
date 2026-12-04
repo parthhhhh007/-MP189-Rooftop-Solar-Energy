@@ -6,6 +6,8 @@ __pycache__/
 .DS_Store
 mlruns/
 mlartifacts/
+mlflow.db
+models/
 data/processed/
 .dvc/tmp/
 .dvc/cache/
